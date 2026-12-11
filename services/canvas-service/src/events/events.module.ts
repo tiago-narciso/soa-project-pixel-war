@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import {EventsGateway} from "./events.gateway";
 
 @Module({
     imports: [],
-    controllers: [],
-    providers: [],
+    controllers: [EventsGateway],
+    providers: [EventsGateway],
 })
 export class EventsModule {}

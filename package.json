@@ -1,0 +1,12 @@
+{
+  "name": "pixel-war",
+  "version": "1.0.0",
+  "repository": "git@github.com:tiago-narciso/soa-project-pixel-war.git",
+  "author": "Tiago Narciso <tiago@hellosafe.fr>",
+  "license": "MIT",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ]
+}

@@ -1,6 +1,6 @@
 import {Inject, Injectable} from '@nestjs/common';
 import {NODE_ID} from "./node-config/node-config.module";
-import {HealthDto} from "./dto/health.dto";
+import {HealthDto} from "@pixel-war/contracts";
 
 @Injectable()
 export class AppService {

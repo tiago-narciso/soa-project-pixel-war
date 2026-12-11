@@ -1,6 +1,6 @@
-import {ApiProperty} from "@nestjs/swagger";
 import {IsNotEmpty, IsString, IsOptional, IsIn, IsInt, IsHexColor} from 'class-validator';
 import {PositionDto} from "./position.dto";
+import {ApiProperty} from "@nestjs/swagger";
 
 export class PixelDto extends PositionDto{
 

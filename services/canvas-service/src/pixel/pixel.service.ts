@@ -1,10 +1,7 @@
 import {HttpException, HttpStatus, Inject, Injectable} from '@nestjs/common';
 import {NODE_ID} from "../node-config/node-config.module";
-import {PixelDto} from "./dto/pixel.dto";
-import {AddPixelResponseDto} from "./dto/add-pixel-response.dto";
-import {PositionDto} from "./dto/position.dto";
-import {GetPixelsResponseDto} from "./dto/get-pixels-response.dto";
 import {EventsGateway} from "../events/events.gateway";
+import {GetPixelsResponseDto, PixelDto, AddPixelResponseDto, PositionDto} from "@pixel-war/contracts";
 
 const COOLDOWN = 10
 const DEFAULT_COLOR = "#FFFFFF"
@@ -22,7 +19,7 @@ export class PixelService {
         return {
             pixels: Array.from(this.pixels.values()),
             defaultColor: DEFAULT_COLOR,
-            nodeId: NODE_ID,
+            nodeId: this.nodeId,
             size: SIZE
         };
     }
@@ -45,7 +42,7 @@ export class PixelService {
         this.pixels.set({x: pixel.x, y: pixel.y}, pixel);
 
         this.eventsGateway.newPixel(userId, pixel)
-        return {...pixel, cooldown: COOLDOWN, nodeId: NODE_ID}
+        return {...pixel, cooldown: COOLDOWN, nodeId: this.nodeId}
     }
 
     getPixel(position: PositionDto): PixelDto {

@@ -1,9 +1,6 @@
 import {Body, Controller, Get, Param, Post} from '@nestjs/common';
 import {PixelService} from "./pixel.service";
-import {PixelDto} from "./dto/pixel.dto";
-import {AddPixelResponseDto} from "./dto/add-pixel-response.dto";
-import {PositionDto} from "./dto/position.dto";
-import {GetPixelsResponseDto} from "./dto/get-pixels-response.dto";
+import {GetPixelsResponseDto, PixelDto, AddPixelResponseDto, PositionDto} from "@pixel-war/contracts";
 
 @Controller("api/pixels")
 export class PixelController {

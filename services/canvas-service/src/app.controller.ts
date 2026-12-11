@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
-import {HealthDto} from "./dto/health.dto";
+import {HealthDto} from "@pixel-war/contracts";
 
 @Controller("api")
 export class AppController {

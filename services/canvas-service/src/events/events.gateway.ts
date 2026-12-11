@@ -3,12 +3,10 @@ import {
     WebSocketServer,
     OnGatewayConnection,
     OnGatewayDisconnect,
-    SubscribeMessage,
-    MessageBody,
 } from '@nestjs/websockets';
 import {Server, Socket} from 'socket.io';
 import {Logger, OnModuleInit} from "@nestjs/common";
-import {PixelDto} from "../pixel/dto/pixel.dto";
+import {PixelDto} from "@pixel-war/contracts";
 
 @WebSocketGateway({
     cors: {
