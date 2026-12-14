@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import {ValidationPipe} from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import {RedisIoAdapter} from "./events/redis-io-adapter";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -32,6 +33,9 @@ async function bootstrap() {
     SwaggerModule.setup('api/docs', app, document);
 
     const port = process.env.PORT || 3000;
+    const redisIoAdapter = new RedisIoAdapter(app);
+    await redisIoAdapter.connectToRedis();
+    app.useWebSocketAdapter(redisIoAdapter);
     await app.listen(port);
     console.log(`[Canvas REST Server] Running at http://localhost:${port}`);
     console.log(`[Swagger Docs] Available at http://localhost:${port}/api/docs`);

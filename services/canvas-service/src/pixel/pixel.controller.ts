@@ -7,17 +7,17 @@ export class PixelController {
   constructor(private readonly appService: PixelService) {}
 
   @Get()
-  getPixels(): GetPixelsResponseDto {
-    return this.appService.getPixels()
+  async getPixels(): Promise<GetPixelsResponseDto> {
+    return await this.appService.getPixels()
   }
 
   @Post()
-  addPixel(@Body() pixel: PixelDto): AddPixelResponseDto {
+  async addPixel(@Body() pixel: PixelDto): Promise<AddPixelResponseDto> {
     return this.appService.addPixel(pixel, "hello")
   }
 
   @Get(":x/:y")
-  getPixel(@Param() position: PositionDto): PixelDto {
+  async getPixel(@Param() position: PositionDto): Promise<PixelDto> {
     return this.appService.getPixel(position);
   }
 }

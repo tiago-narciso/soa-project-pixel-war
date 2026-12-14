@@ -4,10 +4,10 @@ import { AppService } from './app.service';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import {NodeConfigModule} from "./node-config/node-config.module";
 import {PixelModule} from "./pixel/pixel.module";
-import { join } from 'node:path';
+import {RedisModule} from "./redis/redis.module";
 
 @Module({
-  imports: [NodeConfigModule, PixelModule,
+  imports: [NodeConfigModule, PixelModule, RedisModule,
     ServeStaticModule.forRoot({
       rootPath: "src/public",
     }),
