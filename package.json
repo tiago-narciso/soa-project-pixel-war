@@ -5,6 +5,13 @@
   "author": "Tiago Narciso <tiago@hellosafe.fr>",
   "license": "MIT",
   "private": true,
+  "scripts": {
+    "setup": "yarn install && yarn build:contracts",
+    "build:contracts": "yarn workspace @pixel-war/contracts build",
+    "watch:contracts": "yarn workspace @pixel-war/contracts build --watch",
+    "build": "yarn build:contracts && yarn workspace @pixel-war/canvas-service build",
+    "dev:canvas": "yarn build:contracts && yarn workspace @pixel-war/canvas-service start:dev"
+  },
   "workspaces": [
     "packages/*",
     "services/*"
