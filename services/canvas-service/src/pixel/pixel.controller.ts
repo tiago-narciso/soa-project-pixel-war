@@ -5,7 +5,7 @@ import {GetPixelsResponseDto, PixelDto, AddPixelResponseDto, PositionDto} from "
 import {hasSetupResponse, SetupResponse} from "../exceptions/setupResponse";
 import {NODE_ID} from "../node-config/node-config.module";
 
-@Controller("api/pixels")
+@Controller("pixels")
 export class PixelController {
   constructor(
       private readonly appService: PixelService,

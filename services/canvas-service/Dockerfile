@@ -33,7 +33,7 @@ COPY --from=prod-deps /app ./
 COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY --from=builder /app/services/canvas-service/dist ./services/canvas-service/dist
 # ServeStaticModule sert "src/public" relativement au dossier courant
-COPY services/canvas-service/src/public ./services/canvas-service/src/public
+COPY services/canvas-service/public ./services/canvas-service/public
 
 WORKDIR /app/services/canvas-service
 USER node
