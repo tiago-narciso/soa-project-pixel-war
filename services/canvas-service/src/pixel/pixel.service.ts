@@ -4,6 +4,7 @@ import {EventsGateway} from "../events/events.gateway";
 import {GetPixelsResponseDto, PixelDto, AddPixelResponseDto, PositionDto} from "@pixel-war/contracts";
 import Redis from "ioredis";
 import {REDIS} from "../redis/redis.module";
+import {TooManyRequestsException} from "../exceptions/TooManyRequestsException";
 
 const COOLDOWN = 10
 const DEFAULT_COLOR = "#FFFFFF"
@@ -42,14 +43,7 @@ export class PixelService {
         const allowed = await this.redis.set(key, '1', 'EX', COOLDOWN, 'NX');
         if (allowed === null) {
             const retryAfter = Math.max(await this.redis.ttl(key), 1);
-            throw new HttpException(
-                {
-                    statusCode: HttpStatus.TOO_MANY_REQUESTS,
-                    message: "Too many requests",
-                    retryAfter
-                },
-                HttpStatus.TOO_MANY_REQUESTS
-            );
+            throw new TooManyRequestsException("Please wait before adding another pixel", retryAfter);
         }
 
         await this.redis.hset('canvas', `${pixel.x},${pixel.y}`, pixel.color)

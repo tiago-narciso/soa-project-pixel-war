@@ -3,7 +3,6 @@ import { ServerOptions } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { createRedisClient, RedisClient } from '@pixel-war/contracts';
 import { Logger } from '@nestjs/common';
-import Redis from "ioredis";
 
 export class RedisIoAdapter extends IoAdapter {
     private readonly logger = new Logger(RedisIoAdapter.name);
