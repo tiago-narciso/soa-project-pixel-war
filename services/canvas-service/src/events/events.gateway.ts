@@ -5,8 +5,9 @@ import {
     OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import {Server, Socket} from 'socket.io';
-import {Logger, OnModuleInit} from "@nestjs/common";
+import {Inject, Logger, OnModuleInit} from "@nestjs/common";
 import {PixelDto} from "@pixel-war/contracts";
+import {NODE_ID} from "../node-config/node-config.module";
 
 @WebSocketGateway({
     cors: {
@@ -17,6 +18,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     @WebSocketServer()
     server: Server;
 
+    constructor(
+        @Inject(NODE_ID) private readonly nodeId: string,
+    ) {}
+
+
     private readonly logger = new Logger(EventsGateway.name);
 
     onModuleInit() {
@@ -24,7 +30,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     }
 
     handleDisconnect(client: Socket) {
-
+        const userId = client.data.uId;
+        if (!userId) {
+            this.logger.log(`Client disconnected: ${client.id}`);
+        } else {
+            this.logger.log(`Client disconnected: ${client.id} (uid: ${userId})`);
+        }
     }
 
     handleConnection(client: Socket) {
@@ -35,6 +46,9 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
             return
         }
         client.join(`user_${userId}`)
+        client.emit("hello", {node_id: this.nodeId})
+        client.data.uId = userId;
+        this.logger.log(`User ${userId} logged in`)
     }
 
     newPixel(userId: string, pixel: PixelDto) {

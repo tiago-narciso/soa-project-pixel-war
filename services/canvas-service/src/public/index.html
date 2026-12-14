@@ -31,6 +31,7 @@
 <body>
     <h1 id="status-text">Draw Pixel</h1>
     <h2 id="countdown" style="opacity: 0;">placeHolder</h2>
+    <h3 id="node-id-ws" style="opacity: 0;">placeHolder</h3>
     <div id="palette"></div>
     <canvas id="canvas" width="600" height="600"></canvas>
     <script>
@@ -143,6 +144,12 @@
             }
         });
 
+        function updateNodeId() {
+            const h3 = document.getElementById("node-id-ws")
+            h3.textContent = window.nodeId
+            h3.style.opacity = "1"
+        }
+
         loadCanvas();
     </script>
     <script>
@@ -152,6 +159,10 @@
             const yCanvas = y * pixelHeight
             drawPixel(xCanvas, yCanvas, color)
         });
+        socket.on("hello", ({node_id}) => {
+            window.nodeId = node_id
+            updateNodeId()
+        })
     </script>
 </body>
 </html>
