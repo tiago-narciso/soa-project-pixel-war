@@ -6,8 +6,10 @@ import {
 } from '@nestjs/websockets';
 import {Server, Socket} from 'socket.io';
 import {Inject, Logger, OnModuleInit} from "@nestjs/common";
-import {PixelDto} from "@pixel-war/contracts";
+import {JwtPayload, PixelDto} from "@pixel-war/contracts";
 import {NODE_ID} from "../node-config/node-config.module";
+import {JwtService} from "@nestjs/jwt";
+import {tokenFromCookie} from "@pixel-war/contracts"
 
 @WebSocketGateway({
     cors: {
@@ -20,35 +22,46 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
 
     constructor(
         @Inject(NODE_ID) private readonly nodeId: string,
+        private readonly jwtService: JwtService
     ) {}
 
 
     private readonly logger = new Logger(EventsGateway.name);
 
-    onModuleInit() {
 
-    }
+    onModuleInit() {}
 
     handleDisconnect(client: Socket) {
-        const userId = client.data.uId;
-        if (!userId) {
+        const jwtPayload: JwtPayload = client.data.jwtPayload;
+        if (!jwtPayload) {
             this.logger.log(`Client disconnected: ${client.id}`);
         } else {
-            this.logger.log(`Client disconnected: ${client.id} (uid: ${userId})`);
+            this.logger.log(`Client disconnected: ${client.id} (id: ${jwtPayload.id})`);
         }
     }
 
     handleConnection(client: Socket) {
-        const userId = client.handshake.auth?.userId
-        if (!userId) {
-            this.logger.warn(`[Todo Events] gRPC Auth rejected token for socket: ${client.id}`);
+        const token = tokenFromCookie(client.handshake.headers.cookie)
+
+        if (!token) {
+            this.logger.warn(`Tried to connect to ws without token`);
             client.disconnect()
             return
         }
-        client.join(`user_${userId}`)
+
+        let payload: JwtPayload;
+        try {
+            payload = this.jwtService.verify<JwtPayload>(token);
+        } catch {
+            this.logger.warn(`Invalid token for socket ${client.id}`);
+            client.disconnect();
+            return;
+        }
+
+        client.join(`user_${payload.id}`)
         client.emit("hello", {node_id: this.nodeId})
-        client.data.uId = userId;
-        this.logger.log(`User ${userId} logged in`)
+        client.data.jwtPayload = payload;
+        this.logger.log(`User ${payload.username} logged in`)
     }
 
     newPixel(userId: string, pixel: PixelDto) {

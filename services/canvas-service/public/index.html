@@ -31,21 +31,9 @@
 <body>
     <h1 id="status-text">Draw Pixel</h1>
     <h2 id="countdown" style="opacity: 0;">placeHolder</h2>
-    <h3 id="node-id-ws" style="opacity: 0;">placeHolder</h3>
+    <h3 id="node-id-ws">Connecting ...</h3>
     <div id="palette"></div>
     <canvas id="canvas" width="600" height="600"></canvas>
-    <script>
-        function getUserId() {
-            let sessionId = sessionStorage.getItem("userId")
-
-            if (!sessionId) {
-                sessionId = crypto.randomUUID()
-                sessionStorage.setItem("userId", sessionId)
-            }
-
-            return sessionId;
-        }
-    </script>
     <script type="application/javascript">
         const COLORS = ['#FFFFFF', '#E4E4E4', '#888888', '#222222', '#FFA7D1', '#E50000', '#E59500', '#A06A42', '#E5D900', '#94E044', '#02BE01', '#00D3DD', '#0083C7', '#0000EA', '#CF6EE4', '#820080'];
         const statusText = document.getElementById("status-text")
@@ -146,23 +134,35 @@
 
         function updateNodeId() {
             const h3 = document.getElementById("node-id-ws")
-            h3.textContent = window.nodeId
-            h3.style.opacity = "1"
+            h3.textContent = `Welcome ${window.username}, connected to ${window.nodeId}`
         }
 
         loadCanvas();
     </script>
     <script>
-        const socket = io({transports: ["websocket"], auth: {userId: getUserId()}});
-        socket.on('pixel', ({ x, y, color }) => {
-            const xCanvas = x * pixelWidth
-            const yCanvas = y * pixelHeight
-            drawPixel(xCanvas, yCanvas, color)
-        });
-        socket.on("hello", ({node_id}) => {
-            window.nodeId = node_id
-            updateNodeId()
-        })
+        (async () => {
+            const me = await fetch("/api/auth/me")
+            if (!me.ok) {
+                window.location = "/login"
+                return
+            }
+            const payload = await me.json()
+            window.username = payload.username
+
+            const socket = io({transports: ["websocket"]});
+
+            socket.on('pixel', ({ x, y, color }) => {
+                const xCanvas = x * pixelWidth
+                const yCanvas = y * pixelHeight
+                drawPixel(xCanvas, yCanvas, color)
+            });
+
+            socket.on("hello", ({node_id}) => {
+                window.nodeId = node_id
+                updateNodeId()
+            })
+
+        })()
     </script>
 </body>
 </html>

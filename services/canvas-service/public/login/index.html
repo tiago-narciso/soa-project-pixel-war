@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        #main {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: beige;
+        }
+
+        #form {
+            background: burlywood;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 5px 10px;
+        }
+    </style>
+    <script>
+        async function onLogin() {
+            const username = document.getElementById("username").value
+            const password = document.getElementById("password").value
+
+            const response = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            })
+
+            if(response.ok) {
+                window.location = "/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="main">
+        <div id="form">
+            <div>
+                <label for="username">Username</label>
+                <input id="username"/>
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" type="password"/>
+            </div>
+
+            <button id="login" onclick="onLogin()">Login</button>
+        </div>
+    </div>
+</body>
+</html>

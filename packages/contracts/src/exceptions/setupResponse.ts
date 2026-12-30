@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 
 export interface SetupResponse {
-    setupResponse(response: Response, nodeId: string): void
+    setupResponse(response: Response, additionalData: Record<string, any>): void
 }
 
 export function hasSetupResponse(err: unknown): err is SetupResponse {

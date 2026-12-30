@@ -8,6 +8,7 @@ services:
       NODE_ID: node-1
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
     healthcheck:
       test: [ "CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:3000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\"" ]
       interval: 5s
@@ -30,6 +31,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       NODE_ID: node-2
+      JWT_SECRET: ${JWT_SECRET}
     healthcheck:
       test: [ "CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:3000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\"" ]
       interval: 5s
@@ -74,9 +76,55 @@ services:
     networks:
       - internal-net
 
+  auth-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: auth-user
+      POSTGRES_PASSWORD: auth-user-pwd
+      POSTGRES_DB: auth
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "db_prod"]
+      interval: 5s
+      timeout: 60s
+      retries: 5
+      start_period: 80s
+    volumes:
+      - ./services/auth-service/sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - auth-net
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: 3000
+      DB_HOST: auth-db
+      DB_USER: auth-user
+      DB_PASSWORD: auth-user-pwd
+      DB_NAME: auth
+    healthcheck:
+      test: [ "CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:3000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\"" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    networks:
+      - internal-net
+      - auth-net
+
 
 networks:
   internal-net:
+    driver: bridge
+    internal: true
+  auth-net:
     driver: bridge
     internal: true
   public-net:
@@ -84,4 +132,6 @@ networks:
 
 volumes:
   redis_data:
+    driver: local
+  postgres_data:
     driver: local

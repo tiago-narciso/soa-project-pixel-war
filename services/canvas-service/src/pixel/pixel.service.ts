@@ -5,6 +5,7 @@ import {GetPixelsResponseDto, PixelDto, AddPixelResponseDto, PositionDto} from "
 import Redis from "ioredis";
 import {REDIS} from "../redis/redis.module";
 import {TooManyRequestsException} from "../exceptions/TooManyRequestsException";
+import {InvalidPixelException} from "../exceptions/InvalidPixelException";
 
 const COOLDOWN = 10
 const DEFAULT_COLOR = "#FFFFFF"
@@ -39,6 +40,10 @@ export class PixelService {
     }
 
     async addPixel(pixel: PixelDto, userId: string): Promise<AddPixelResponseDto> {
+        if (!this.validatePixel(pixel)) {
+            throw new InvalidPixelException("The provided pixel is not valid")
+        }
+
         const key = `cooldown:${userId}`
         const allowed = await this.redis.set(key, '1', 'EX', COOLDOWN, 'NX');
         if (allowed === null) {
@@ -58,5 +63,15 @@ export class PixelService {
             return {...position, color}
         }
         return {...position, color: DEFAULT_COLOR}
+    }
+
+    private validatePixel(pixel: PixelDto): boolean {
+        if (pixel.x < 0 || pixel.x >= SIZE) {
+            return false;
+        }
+        if (pixel.y < 0 || pixel.y >= SIZE) {
+            return false
+        }
+        return /^#([0-9a-f]{3}){1,2}$/i.test(pixel.color)
     }
 }
