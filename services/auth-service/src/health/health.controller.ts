@@ -3,7 +3,7 @@ import {ApiOperation, ApiResponse, ApiTags} from "@nestjs/swagger";
 import {DatabaseService} from "../database/database.service";
 import {AuthServiceHealthDto} from "@pixel-war/contracts";
 
-@Controller("health")
+@Controller("auth/health")
 @ApiTags("Health of the auth service")
 export class HealthController {
     constructor(private readonly dbService: DatabaseService) {}

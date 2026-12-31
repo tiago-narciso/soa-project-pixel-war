@@ -17,6 +17,16 @@ export * from './src/dto/auth-service/dto/login.dto'
 export * from './src/dto/auth-service/dto/register.dto'
 export * from './src/dto/auth-service/dto/jwtPayload'
 
+// Snapshot Worker
+export * from './src/dto/snapshot-worker/dto/SnapshotWorkerHealthDTO'
+
+// Stats Service
+export * from './src/dto/stats-service/dto/StatsServiceHealthDTO'
+
+
+// History Service
+export * from './src/dto/history-service/dto/HistoryServiceHealthDTO'
+
 // Exceptions
 export * from './src/exceptions/setupResponse'
 

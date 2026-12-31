@@ -5,7 +5,7 @@ import {NODE_ID} from "../node-config/node-config.module";
 import {PixelServiceHealthDto} from "@pixel-war/contracts";
 
 @ApiTags("Health")
-@Controller("health")
+@Controller("canvas/health")
 export class HealthController {
     constructor(@Inject(NODE_ID) private readonly nodeId: string) {}
 
