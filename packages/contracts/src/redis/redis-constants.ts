@@ -20,8 +20,9 @@ export const REDIS_DEFAULT_CONFIG: IRedisConfig = {
 
 export const REDIS_KEYS = {
   COOLDOWN: (userId: string): string => `cooldown:${userId}`,
-  CANVAS_KEY: () => "canvas",
-  CANVAS_PIXEL_FIELD: (position: PositionDto) => `${position.x},${position.y}`
+  CANVAS_KEY: "canvas",
+  CANVAS_PIXEL_FIELD: (position: PositionDto) => `${position.x},${position.y}`,
+  CANVAS_PIXEL_COUNT: "canvas:count"
 };
 
 export const REDIS_TTL = {

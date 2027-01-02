@@ -19,6 +19,8 @@ export * from './src/dto/auth-service/dto/jwtPayload'
 
 // Snapshot Worker
 export * from './src/dto/snapshot-worker/dto/SnapshotWorkerHealthDTO'
+export * from './src/dto/snapshot-worker/events/rabbit'
+export * from  './src/dto/snapshot-worker/events/RequestSnapshotData'
 
 // Stats Service
 export * from './src/dto/stats-service/dto/StatsServiceHealthDTO'

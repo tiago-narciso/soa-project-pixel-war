@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import {HealthModule} from "./health/health.module";
+import {EventsModule} from "./events/events.module";
 
 @Module({
-  imports: [HealthModule],
+  imports: [HealthModule, EventsModule],
   controllers: [],
   providers: [],
 })
